@@ -94,7 +94,8 @@ jobs:
         with:
           bootstrap: true
           bootstrap_args: --update --yes
-      - run: uv sync --locked
+      # release-please bumps pyproject.toml without updating uv.lock, so --locked fails on release commits
+      - run: uv sync
       - run: just lint
 
   build:
@@ -110,7 +111,8 @@ jobs:
         with:
           bootstrap: true
           bootstrap_args: --update --yes
-      - run: uv sync --locked
+      # release-please bumps pyproject.toml without updating uv.lock, so --locked fails on release commits
+      - run: uv sync
 
       # `uv run` prefix is required since the venv is not activated
 
