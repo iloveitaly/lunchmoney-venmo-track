@@ -1,8 +1,6 @@
 from lunchmoney_venmo_track.cli import cli
-from lunchmoney_venmo_track.version import __version__
-
-__all__ = ["__version__"]
+from lunchmoney_venmo_track.version import __version__ as __version__
 
 
-def main():
+def main() -> None:
     cli()
