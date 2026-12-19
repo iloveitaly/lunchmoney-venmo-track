@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/iloveitaly/lunchmoney-venmo-track/compare/v0.3.0...v0.3.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **venmo:** fail on unmatched remaining balance and ignore seen income ([9b6a030](https://github.com/iloveitaly/lunchmoney-venmo-track/commit/9b6a03078dc56b8a53a99bb02f067e70c69383c0))
+* **venmo:** raise error on unmatched remaining balance ([9b6a030](https://github.com/iloveitaly/lunchmoney-venmo-track/commit/9b6a03078dc56b8a53a99bb02f067e70c69383c0))
+
 ## [0.3.0](https://github.com/iloveitaly/lunchmoney-venmo-track/compare/v0.2.0...v0.3.0) (2026-10-01)
 
 
