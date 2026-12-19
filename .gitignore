@@ -142,6 +142,7 @@ tmp/
 *.db
 
 # START AI INSTRUCTION IGNORES
+/.agents/rules/general.md
 /.agents/rules/python.md
 /.agents/skills/standalone-python-scripts/SKILL.md
 /.agents/skills/write-or-update-readme/SKILL.md
