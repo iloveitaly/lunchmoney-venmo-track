@@ -11,8 +11,7 @@ This project uses `uv` for dependency management.
 ```bash
 git clone https://github.com/iloveitaly/lunchmoney-venmo-track
 cd lunchmoney-venmo-track
-cp .env-example .env
-uv sync
+just setup
 ```
 
 ### Usage
@@ -140,29 +139,30 @@ You can specify a `HEARTBEAT_URL` environment variable to be pinged after each s
 
 ### Environment Variables
 
-You can configure the tool using a `.env` file or environment variables instead of CLI flags:
+You can configure the tool using `mise.local.toml` (copied from `mise.local.example.toml` by `just setup`) or environment variables instead of CLI flags:
 
-```bash
+```toml
+[env]
 # Required
-export VENMO_API_TOKEN=""
+VENMO_API_TOKEN = ""
 
 # Optional - Lunch Money Integration
-export TRANSACTION_DB="transactions.db"
-export LUNCHMONEY_TOKEN=""
-export LUNCHMONEY_CATEGORY=""
+TRANSACTION_DB = "transactions.db"
+LUNCHMONEY_TOKEN = ""
+LUNCHMONEY_CATEGORY = ""
 
 # Optional - Behavior & Monitoring
-export ALLOW_REMAINING="true"
-export HEARTBEAT_URL=""
-export JSON_LOGGING="false"
-export LOG_LEVEL="INFO"
+ALLOW_REMAINING = "true"
+HEARTBEAT_URL = ""
+JSON_LOGGING = "false"
+LOG_LEVEL = "INFO"
 
 # Optional - Docker / Cron Schedule
-export SCHEDULE="0 6 * * *"
+SCHEDULE = "0 6 * * *"
 ```
 
 ### Credits
 
 Originally forked from [evanpurkhiser/venmo-auto-cashout](https://github.com/evanpurkhiser/venmo-auto-cashout).
 
-## [MIT License](LICENSE.md)
+## [MIT License](LICENSE)

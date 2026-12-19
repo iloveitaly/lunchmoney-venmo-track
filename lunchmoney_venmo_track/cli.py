@@ -1,4 +1,5 @@
 import sys
+from typing import override
 
 import click
 from click_default_group import DefaultGroup
@@ -9,11 +10,6 @@ from venmo_api import Client
 from lunchmoney_venmo_track.heartbeat import send_heartbeat
 from lunchmoney_venmo_track.internet import wait_for_internet_connection
 from lunchmoney_venmo_track.venmo import process_venmo_transactions
-
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override
 
 
 def setup_logging() -> None:

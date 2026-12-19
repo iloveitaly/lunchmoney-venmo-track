@@ -1,5 +1,5 @@
 # Match requires-python. Ruff will not suggest syntax from newer versions.
-target-version = "py311"
+target-version = "py313"
 
 extend-exclude = [
     "playground",

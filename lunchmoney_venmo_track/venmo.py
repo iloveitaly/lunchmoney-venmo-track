@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import ExitStack, closing
 from datetime import UTC, datetime
 
 import structlog
@@ -38,25 +39,47 @@ def process_venmo_transactions(
             "Both lunchmoney_token and lunchmoney_category are required for LM integration"
         )
 
-    db: sqlite3.Connection | None = None
+    with ExitStack() as stack:
+        db: sqlite3.Connection | None = None
 
-    # Setup transactions table
-    if db_path is not None:
-        db = sqlite3.connect(db_path)
-        db.cursor().execute(
-            """
-            CREATE TABLE IF NOT EXISTS seen_transactions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                transaction_type TEXT NOT NULL,
-                transaction_id TEXT NOT NULL,
-                amount INT NOT NULL,
-                note TEXT NOT NULL,
-                target_actor TEXT NOT NULL,
-                lunchmoney_transaction_id INT,
-                date_created TEXT DEFAULT (datetime('now')),
-                payment_date TEXT
-            );"""
+        # Setup transactions table
+        if db_path is not None:
+            db = stack.enter_context(closing(sqlite3.connect(db_path)))
+            db.cursor().execute(
+                """
+                CREATE TABLE IF NOT EXISTS seen_transactions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    transaction_type TEXT NOT NULL,
+                    transaction_id TEXT NOT NULL,
+                    amount INT NOT NULL,
+                    note TEXT NOT NULL,
+                    target_actor TEXT NOT NULL,
+                    lunchmoney_transaction_id INT,
+                    date_created TEXT DEFAULT (datetime('now')),
+                    payment_date TEXT
+                );"""
+            )
+
+        _process_venmo_with_db(
+            db=db,
+            token=token,
+            lunchmoney_token=lunchmoney_token,
+            lunchmoney_category=lunchmoney_category,
+            dry_run=dry_run,
+            skip_transfer=skip_transfer,
+            allow_remaining=allow_remaining,
         )
+
+
+def _process_venmo_with_db(
+    db: sqlite3.Connection | None,
+    token: str,
+    lunchmoney_token: str | None,
+    lunchmoney_category: str | None,
+    dry_run: bool,
+    skip_transfer: bool,
+    allow_remaining: bool,
+) -> None:
 
     # Get list of know transaction IDs
     seen_transaction_ids: list[str] | None = None

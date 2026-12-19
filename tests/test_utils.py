@@ -1,7 +1,5 @@
-from types import SimpleNamespace
 from unittest.mock import MagicMock
 
-import backoff._sync
 import pytest
 from pytest_mock import MockerFixture
 from requests.exceptions import RequestException
@@ -78,8 +76,8 @@ def test_internet_retry(mocker: MockerFixture) -> None:
         None,
     ]
 
-    # Speed up backoff without mutating the global time module
-    mocker.patch.object(backoff._sync, "time", SimpleNamespace(sleep=mocker.Mock()))
+    # Speed up retry loop without mutating the global time module
+    mocker.patch.object(wait_for_internet_connection.retry, "sleep")
 
     wait_for_internet_connection()
 
