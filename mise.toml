@@ -4,6 +4,7 @@ python = "3.15"
 uv = "latest"
 gitleaks = "latest"
 "github:casey/just" = "latest"
+"github:adhocore/gronx" = "latest"
 
 [bootstrap.packages]
 "apt:zsh" = { os = "linux" }
