@@ -4,30 +4,40 @@ version = "0.3.0"
 description = "Automatically cash out Venmo balance and sync transaction details to Lunch Money"
 keywords = ["venmo", "lunchmoney", "personal-finance", "automation"]
 readme = "README.md"
-requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
 dependencies = [
-    "backoff>=2.2.1",
     "click>=8.3.1",
     "click-default-group>=1.2.4",
     "lunchmoney-python>=2.27.0",
+    "pydantic>=2",
     "python-decouple-typed>=3.11.0",
     "requests>=2.32.5",
+    "structlog>=25.2.0",
     "structlog-config>=0.10.0",
     "tenacity>=9.1.4",
     "venmo-api-unofficial",
-    "whenever>=0.10.5",
+    "whenever>=0.11.0",
 ]
 authors = [{ name = "Michael Bianco", email = "mike@mikebian.co" }]
 urls = { "Repository" = "https://github.com/iloveitaly/lunchmoney-venmo-track" }
 
 
-# additional packaging information: https://packaging.python.org/en/latest/specifications/core-metadata/#license
 [project.scripts]
 lunchmoney-venmo-track = "lunchmoney_venmo_track:main"
 
 
 [build-system]
-requires = ["uv_build>=0.11.0,<0.14"]
+# Upper bound tracks the next uv minor. Bump it when a new minor is released.
+requires = ["uv_build>=0.13.15,<0.15"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
@@ -39,20 +49,22 @@ venmo-api-unofficial = { git = "https://github.com/iloveitaly/venmo-api-unoffici
 
 [dependency-groups]
 dev = [
-    "pytest>=8.3.4",
-    "pyright[nodejs]>=1.1.408",
-    "ruff>=0.15.0",
-    "coverage>=7.13.4",
-    "pytest-cov>=7.0.0",
+    "pytest>=9.2.0",
+    "ty>=1.4.0",
+    "ruff>=0.17.7",
+    "coverage>=7.18.0",
+    "pytest-cov>=7.1.0",
     "covdefaults>=2.3.0",
     "pytest-mock>=3.15.1",
+    "beautiful-traceback>=1.0.2",
 ]
 
-[tool.pyright]
-exclude = ["examples/", "playground/", "tmp/", ".venv/", "tests/"]
-
-[tool.pytest.ini_options]
-addopts = "--cov --cov-report=term-missing --cov-report=html:tmp/htmlcov"
+[tool.pytest]
+addopts = ["--cov", "--cov-report=term-missing", "--cov-report=html:tmp/htmlcov"]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore:Module already imported so cannot be rewritten; beautiful_traceback:pytest.PytestAssertRewriteWarning",
+]
 
 [tool.coverage.run]
 plugins = ["covdefaults"]

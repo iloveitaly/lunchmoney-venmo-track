@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock
 
 import pytest
+from pytest_mock import MockerFixture
 from requests.exceptions import RequestException
 from tenacity import RetryError
 
@@ -10,7 +11,7 @@ from lunchmoney_venmo_track.internet import wait_for_internet_connection
 # --- Heartbeat Tests ---
 
 
-def test_heartbeat_success(mocker):
+def test_heartbeat_success(mocker: MockerFixture) -> None:
     """Test successful heartbeat."""
     mock_get = mocker.patch("requests.get")
     mock_get.return_value.raise_for_status = MagicMock()
@@ -20,7 +21,7 @@ def test_heartbeat_success(mocker):
     mock_get.assert_called_once_with("http://test.com", timeout=10)
 
 
-def test_heartbeat_retry_fail(mocker):
+def test_heartbeat_retry_fail(mocker: MockerFixture) -> None:
     """Test heartbeat retries and eventual failure (no crash)."""
     mock_get = mocker.patch("requests.get")
     mock_get.side_effect = RequestException("Boom")
@@ -33,7 +34,7 @@ def test_heartbeat_retry_fail(mocker):
     # or mock the sleep.
 
     # Actually, tenacity uses time.sleep by default.
-    mocker.patch("time.sleep")
+    mocker.patch.object(send_heartbeat.retry, "sleep")
 
     with pytest.raises(RetryError):
         # wait.. reraise=False means it returns the result of the last attempt?
@@ -57,7 +58,7 @@ def test_heartbeat_retry_fail(mocker):
 # --- Internet Tests ---
 
 
-def test_internet_connected(mocker):
+def test_internet_connected(mocker: MockerFixture) -> None:
     """Test when internet is connected."""
     mock_socket = mocker.patch("socket.socket")
     mock_socket.return_value.__enter__.return_value.connect.return_value = None
@@ -66,7 +67,7 @@ def test_internet_connected(mocker):
     # Should just return immediately
 
 
-def test_internet_retry(mocker):
+def test_internet_retry(mocker: MockerFixture) -> None:
     """Test retry logic when internet is down initially."""
     mock_socket = mocker.patch("socket.socket")
     # First call raises error, second call succeeds
@@ -75,7 +76,8 @@ def test_internet_retry(mocker):
         None,
     ]
 
-    mocker.patch("time.sleep")  # Speed up backoff
+    # Speed up retry loop without mutating the global time module
+    mocker.patch.object(wait_for_internet_connection.retry, "sleep")
 
     wait_for_internet_connection()
 

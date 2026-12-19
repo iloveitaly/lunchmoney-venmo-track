@@ -5,8 +5,8 @@ This is useful for ensuring the scheduled job can run even if there are
 temporary internet connectivity issues, such as overnight disconnections.
 """
 
-import backoff
 import structlog
+from tenacity import retry, retry_if_exception_type, stop_after_delay, wait_exponential
 
 log = structlog.get_logger()
 
@@ -18,8 +18,13 @@ class InternetConnectionError(Exception):
     pass
 
 
-@backoff.on_exception(backoff.expo, InternetConnectionError, max_time=MAX_WAIT_TIME)
-def wait_for_internet_connection():
+@retry(
+    retry=retry_if_exception_type(InternetConnectionError),
+    wait=wait_exponential(),
+    stop=stop_after_delay(MAX_WAIT_TIME),
+    reraise=True,
+)
+def wait_for_internet_connection() -> None:
     if is_internet_connected():
         return
 
@@ -27,7 +32,7 @@ def wait_for_internet_connection():
     raise InternetConnectionError("no internet connection")
 
 
-def is_internet_connected():
+def is_internet_connected() -> bool:
     import socket
 
     try:

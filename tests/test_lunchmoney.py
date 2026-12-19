@@ -1,3 +1,4 @@
+import sqlite3
 from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock
 
@@ -8,6 +9,7 @@ from lunchmoney import (
     TransactionObject,
     UpdateTransactionObject,
 )
+from pytest_mock import MockerFixture
 
 from lunchmoney_venmo_track.lunchmoney import (
     LunchMoney,
@@ -15,7 +17,9 @@ from lunchmoney_venmo_track.lunchmoney import (
 )
 
 
-def test_update_lm_category_not_found(memory_db, mock_lunch_money):
+def test_update_lm_category_not_found(
+    memory_db: sqlite3.Connection, mock_lunch_money: MagicMock
+) -> None:
     """Test handling when category is not found."""
     mock_lunch_money.get_categories.return_value = []
 
@@ -25,7 +29,9 @@ def test_update_lm_category_not_found(memory_db, mock_lunch_money):
     mock_lunch_money.get_transactions.assert_not_called()
 
 
-def test_update_lm_matching(memory_db, mock_lunch_money):
+def test_update_lm_matching(
+    memory_db: sqlite3.Connection, mock_lunch_money: MagicMock
+) -> None:
     """Test matching a Venmo transaction to a Lunch Money transaction."""
     # Setup Category
     mock_cat = MagicMock()
@@ -70,7 +76,9 @@ def test_update_lm_matching(memory_db, mock_lunch_money):
     assert cursor.fetchone()[0] == 999
 
 
-def test_update_lm_no_match(memory_db, mock_lunch_money):
+def test_update_lm_no_match(
+    memory_db: sqlite3.Connection, mock_lunch_money: MagicMock
+) -> None:
     """Test when no Venmo transaction matches the LM transaction."""
     mock_cat = MagicMock()
     mock_cat.name = "Venmo"
@@ -93,7 +101,9 @@ def test_update_lm_no_match(memory_db, mock_lunch_money):
     mock_lunch_money.update_transaction.assert_not_called()
 
 
-def test_update_lm_date_proximity_disambiguation(memory_db, mock_lunch_money):
+def test_update_lm_date_proximity_disambiguation(
+    memory_db: sqlite3.Connection, mock_lunch_money: MagicMock
+) -> None:
     """Test that when multiple venmo records share the same amount, the one
     closest in date to the LM transaction is selected."""
     mock_cat = MagicMock()
@@ -134,7 +144,9 @@ def test_update_lm_date_proximity_disambiguation(memory_db, mock_lunch_money):
     assert args[1].notes == "Eggs"
 
 
-def test_update_lm_date_outside_proximity_window(memory_db, mock_lunch_money):
+def test_update_lm_date_outside_proximity_window(
+    memory_db: sqlite3.Connection, mock_lunch_money: MagicMock
+) -> None:
     """Test that no match is made when the nearest venmo record is outside the date window."""
     mock_cat = MagicMock()
     mock_cat.name = "Venmo"
@@ -166,7 +178,9 @@ def test_update_lm_date_outside_proximity_window(memory_db, mock_lunch_money):
     mock_lunch_money.update_transaction.assert_not_called()
 
 
-def test_update_lm_already_linked(memory_db, mock_lunch_money):
+def test_update_lm_already_linked(
+    memory_db: sqlite3.Connection, mock_lunch_money: MagicMock
+) -> None:
     """Test that already linked transactions in DB are ignored."""
     mock_cat = MagicMock()
     mock_cat.name = "Venmo"
@@ -196,7 +210,9 @@ def test_update_lm_already_linked(memory_db, mock_lunch_money):
     mock_lunch_money.update_transaction.assert_not_called()
 
 
-def test_update_lm_ignores_grouped_and_noted(memory_db, mock_lunch_money):
+def test_update_lm_ignores_grouped_and_noted(
+    memory_db: sqlite3.Connection, mock_lunch_money: MagicMock
+) -> None:
     """Test that grouped transactions and transactions with notes are ignored."""
     mock_cat = MagicMock()
     mock_cat.name = "Venmo"
@@ -250,14 +266,14 @@ def test_update_lm_ignores_grouped_and_noted(memory_db, mock_lunch_money):
     mock_lunch_money.update_transaction.assert_not_called()
 
 
-def test_lunchmoney_client_get_categories(mocker):
+def test_lunchmoney_client_get_categories(mocker: MockerFixture) -> None:
     """Test LunchMoney.get_categories delegates to CategoriesApi."""
     mock_api_client = mocker.MagicMock()
     client = LunchMoney(access_token="test_token", client=mock_api_client)
 
     cat = MagicMock(spec=CategoryObject)
     cat.name = "Venmo"
-    mocker.patch.object(
+    mock_get_categories = mocker.patch.object(
         client.categories_api,
         "get_all_categories",
         return_value=GetAllCategories200Response(categories=[cat]),
@@ -266,16 +282,16 @@ def test_lunchmoney_client_get_categories(mocker):
     categories = client.get_categories()
     assert len(categories) == 1
     assert categories[0].name == "Venmo"
-    client.categories_api.get_all_categories.assert_called_once_with(format="flattened")
+    mock_get_categories.assert_called_once_with(format="flattened")
 
 
-def test_lunchmoney_client_get_transactions(mocker):
+def test_lunchmoney_client_get_transactions(mocker: MockerFixture) -> None:
     """Test LunchMoney.get_transactions delegates to TransactionsBulkApi."""
     mock_api_client = mocker.MagicMock()
     client = LunchMoney(access_token="test_token", client=mock_api_client)
 
     txn = MagicMock(spec=TransactionObject)
-    mocker.patch.object(
+    mock_get_transactions = mocker.patch.object(
         client.transactions_bulk_api,
         "get_all_transactions",
         return_value=GetAllTransactions200Response(transactions=[txn], has_more=False),
@@ -284,20 +300,20 @@ def test_lunchmoney_client_get_transactions(mocker):
     today = datetime.now(tz=UTC).date()
     txns = client.get_transactions(category_id=123, start_date=today, end_date=today)
     assert len(txns) == 1
-    client.transactions_bulk_api.get_all_transactions.assert_called_once_with(
+    mock_get_transactions.assert_called_once_with(
         category_id=123,
         start_date=today,
         end_date=today,
     )
 
 
-def test_lunchmoney_client_update_transaction(mocker):
+def test_lunchmoney_client_update_transaction(mocker: MockerFixture) -> None:
     """Test LunchMoney.update_transaction delegates to TransactionsApi."""
     mock_api_client = mocker.MagicMock()
     client = LunchMoney(access_token="test_token", client=mock_api_client)
 
     txn = MagicMock(spec=TransactionObject)
-    mocker.patch.object(
+    mock_update_transaction = mocker.patch.object(
         client.transactions_api,
         "update_transaction",
         return_value=txn,
@@ -306,7 +322,7 @@ def test_lunchmoney_client_update_transaction(mocker):
     update = UpdateTransactionObject(payee="Store", notes="Note")
     res = client.update_transaction(transaction_id=999, update=update)
     assert res == txn
-    client.transactions_api.update_transaction.assert_called_once_with(
+    mock_update_transaction.assert_called_once_with(
         id=999,
         update_transaction_object=update,
     )

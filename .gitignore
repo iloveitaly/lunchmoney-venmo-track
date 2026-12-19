@@ -104,6 +104,8 @@ celerybeat.pid
 
 # Environments
 .env
+mise.local.toml
+mise.*.local.toml
 .venv
 env/
 venv/
@@ -140,20 +142,29 @@ tmp/
 *.db
 
 # START AI INSTRUCTION IGNORES
+/.agents/rules/general.md
+/.agents/rules/justfiles.md
+/.agents/rules/mise.md
 /.agents/rules/python.md
 /.agents/skills/standalone-python-scripts/SKILL.md
 /.agents/skills/write-or-update-readme/SKILL.md
 /.claude/commands/standalone-python-scripts.md
 /.claude/commands/write-or-update-readme.md
 /.claude/rules/general.md
+/.claude/rules/justfiles.md
+/.claude/rules/mise.md
 /.claude/rules/python.md
 /.cursor/commands/standalone-python-scripts.md
 /.cursor/commands/write-or-update-readme.md
 /.cursor/rules/general.mdc
+/.cursor/rules/justfiles.mdc
+/.cursor/rules/mise.mdc
 /.cursor/rules/python.mdc
 /.gemini/commands/standalone-python-scripts.toml
 /.gemini/commands/write-or-update-readme.toml
 /.github/copilot-instructions.md
+/.github/instructions/justfiles.instructions.md
+/.github/instructions/mise.instructions.md
 /.github/instructions/python.instructions.md
 /.github/prompts/standalone-python-scripts.prompt.md
 /.github/prompts/write-or-update-readme.prompt.md

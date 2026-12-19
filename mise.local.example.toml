@@ -1,0 +1,23 @@
+# Local overrides for this checkout. Gitignored.
+# `just setup` copies this file to mise.local.toml when that file is missing.
+# Edit this file directly. `mise set` writes mise.toml, not mise.local.toml.
+
+[env]
+# Required
+VENMO_API_TOKEN = ""
+
+# Optional - Required for Lunch Money integration
+TRANSACTION_DB = "transactions.db"
+
+# Optional - Lunch Money Integration
+LUNCHMONEY_TOKEN = ""
+LUNCHMONEY_CATEGORY = ""
+
+# Optional - Behavior & Monitoring
+# ALLOW_REMAINING = "true"
+# HEARTBEAT_URL = ""
+# JSON_LOGGING = "false"
+# LOG_LEVEL = "INFO"
+
+# Optional - Docker / Cron Schedule (cron expression)
+# SCHEDULE = "0 6 * * *"

@@ -1,4 +1,5 @@
 import sys
+from typing import override
 
 import click
 from click_default_group import DefaultGroup
@@ -11,7 +12,7 @@ from lunchmoney_venmo_track.internet import wait_for_internet_connection
 from lunchmoney_venmo_track.venmo import process_venmo_transactions
 
 
-def setup_logging():
+def setup_logging() -> None:
     # Read environment variables directly to determine configuration
     json_logging = config("JSON_LOGGING", default=True, cast=bool)
 
@@ -20,7 +21,10 @@ def setup_logging():
 
 
 class DefaultCommandGroup(DefaultGroup):
-    def format_options(self, ctx, formatter):
+    @override
+    def format_options(
+        self, ctx: click.Context, formatter: click.HelpFormatter
+    ) -> None:
         if self.default_cmd_name:
             default_cmd = self.get_command(ctx, self.default_cmd_name)
             if default_cmd:
@@ -30,13 +34,14 @@ class DefaultCommandGroup(DefaultGroup):
 
 
 @click.group(cls=DefaultCommandGroup, default="sync", default_if_no_args=True)
-def cli():
+def cli() -> None:
     """
     Automatically cash-out your Venmo balance as individual transfers
     """
 
 
-@cli.command("sync")
+# click_default_group lacks type stubs, so ty treats cli.command as returning Unknown
+@cli.command("sync")  # ty: ignore[dynamic-function-decorator-return]
 @click.option(
     "--dry-run/--no-dry-run",
     default=False,
@@ -81,7 +86,7 @@ def sync(
     transaction_db: str,
     lunchmoney_token: str,
     lunchmoney_category: str,
-):
+) -> None:
     """
     Automatically cash-out your Venmo balance as individual transfers
     """
@@ -116,11 +121,12 @@ def sync(
     )
 
     heartbeat_url = config("HEARTBEAT_URL", default=None)
-    if heartbeat_url:
+    if heartbeat_url is not None and heartbeat_url != "":
         send_heartbeat(heartbeat_url)
 
 
-@cli.command("get-access-token")
+# click_default_group lacks type stubs, so ty treats cli.command as returning Unknown
+@cli.command("get-access-token")  # ty: ignore[dynamic-function-decorator-return]
 @click.option(
     "--username",
     prompt=True,
@@ -141,7 +147,7 @@ def get_access_token(
     username: str,
     password: str,
     device_id: str | None,
-):
+) -> None:
     """
     Retrieve Venmo API access token using credentials
     """

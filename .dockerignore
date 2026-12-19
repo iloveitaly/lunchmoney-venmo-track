@@ -1,0 +1,15 @@
+.git
+**/__pycache__
+**/*.py[cod]
+.venv
+.env
+mise.local.toml
+mise.*.local.toml
+*.egg-info
+tmp/
+playground/
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov

@@ -15,7 +15,7 @@ from lunchmoney import (
     UpdateTransactionObject,
 )
 from pydantic import BaseModel
-from whenever import Date
+from whenever import SYSTEM_TZ, Date
 
 log = structlog.get_logger()
 
@@ -30,7 +30,7 @@ DATE_PROXIMITY_DAYS = 5
 class LunchMoney:
     """Lunch Money API client wrapping lunchmoney-python API classes."""
 
-    def __init__(self, access_token: str, client: ApiClient | None = None):
+    def __init__(self, access_token: str, client: ApiClient | None = None) -> None:
         self.configuration = Configuration(access_token=access_token)
         self.client = client or ApiClient(self.configuration)
         self.categories_api = CategoriesApi(self.client)
@@ -79,7 +79,7 @@ def update_lunchmoney_transactions(
     db: Connection,
     token: str,
     category_name: str,
-):
+) -> None:
     """
     Updates lunch money transactions with details from previously tracked venmo
     transactions. Works for both incoming and outgoing venmos.
@@ -103,7 +103,7 @@ def update_lunchmoney_transactions(
         return
 
     # Find lunch money transactiosn that haven't been updated
-    today = Date.today_in_system_tz()
+    today = Date.today(SYSTEM_TZ)
     start_date = today.add(days=-CUTOFF_DAYS).to_stdlib()
     end_date = today.to_stdlib()
 
@@ -167,7 +167,7 @@ def update_lunchmoney_transactions(
             continue
 
         lm_date = getattr(lm_txn, "var_date", None) or getattr(lm_txn, "date", None)
-        assert lm_date is not None
+        assert isinstance(lm_date, date)
         target_date: date = lm_date
 
         closest = min(
