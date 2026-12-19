@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.2](https://github.com/iloveitaly/lunchmoney-venmo-track/compare/v0.3.1...v0.3.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **ci:** drop --locked from uv sync and update uv.lock for 0.3.1 ([ab504c7](https://github.com/iloveitaly/lunchmoney-venmo-track/commit/ab504c7894050937e969074ae898eef20440ec4d))
+* **ci:** enable mise locked mode in mise.toml instead of railpack env ([7633988](https://github.com/iloveitaly/lunchmoney-venmo-track/commit/7633988de836e2b1e5c77f7004b9ccc0c1a1c8b4))
+* **ci:** lock gronx in mise.lock v5 and split docker publish job ([f767a3c](https://github.com/iloveitaly/lunchmoney-venmo-track/commit/f767a3c775b0a8787cac46effad305c405df1100))
+
 ## [0.3.1](https://github.com/iloveitaly/lunchmoney-venmo-track/compare/v0.3.0...v0.3.1) (2026-12-19)
 
 
