@@ -2,7 +2,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from lunchmoney_venmo_track.venmo import process_venmo_transactions
+from lunchmoney_venmo_track.venmo import (
+    RemainingBalanceError,
+    process_venmo_transactions,
+)
 
 from tests.conftest import create_mock_transaction
 
@@ -67,7 +70,7 @@ def test_process_venmo_allow_remaining(mock_venmo_client: MagicMock) -> None:
 
 
 def test_process_venmo_skip_remaining(mock_venmo_client: MagicMock) -> None:
-    """Test skipping cashout if remaining balance exists but allow_remaining is False."""
+    """Test raising RemainingBalanceError if remaining balance exists and allow_remaining is False."""
     # Balance $50. Income: $20. Remaining: $30.
     mock_venmo_client.my_profile.return_value.balance = 5000
 
@@ -75,9 +78,58 @@ def test_process_venmo_skip_remaining(mock_venmo_client: MagicMock) -> None:
 
     mock_venmo_client.user.get_user_transactions.return_value = [t1]
 
-    process_venmo_transactions(token="fake-token", allow_remaining=False)
+    with pytest.raises(RemainingBalanceError):
+        process_venmo_transactions(token="fake-token", allow_remaining=False)
 
     # Should NOT transfer anything because there is a remainder
+    mock_venmo_client.transfer.initiate_transfer.assert_not_called()
+
+
+def test_process_venmo_ignore_seen_income(
+    mock_venmo_client: MagicMock, memory_db_path: str
+) -> None:
+    """Test that previously seen income transactions are not matched against balance."""
+    import sqlite3
+
+    conn = sqlite3.connect(memory_db_path)
+    conn.execute(
+        "CREATE TABLE seen_transactions (id INTEGER PRIMARY KEY, transaction_id TEXT, transaction_type TEXT, amount INT, note TEXT, target_actor TEXT, lunchmoney_transaction_id INT, date_created TEXT, payment_date TEXT)"
+    )
+    conn.execute(
+        "INSERT INTO seen_transactions (transaction_id, transaction_type) VALUES ('t_old', 'income')"
+    )
+    conn.commit()
+    conn.close()
+
+    t_old = create_mock_transaction("t_old", 2000, "Old", True, "Payer")
+    mock_venmo_client.user.get_user_transactions.return_value = [t_old]
+    mock_venmo_client.my_profile.return_value.balance = 2000
+
+    with pytest.raises(RemainingBalanceError):
+        process_venmo_transactions(
+            token="fake-token",
+            db_path=memory_db_path,
+            allow_remaining=False,
+        )
+
+    mock_venmo_client.transfer.initiate_transfer.assert_not_called()
+
+
+def test_process_venmo_skip_transfer_with_balance(
+    mock_venmo_client: MagicMock,
+) -> None:
+    """Test skip_transfer does not raise even when balance remains unmatched."""
+    mock_venmo_client.my_profile.return_value.balance = 5000
+
+    t1 = create_mock_transaction("t1", 2000, "A", True, "P1")
+    mock_venmo_client.user.get_user_transactions.return_value = [t1]
+
+    process_venmo_transactions(
+        token="fake-token",
+        skip_transfer=True,
+        allow_remaining=False,
+    )
+
     mock_venmo_client.transfer.initiate_transfer.assert_not_called()
 
 

@@ -14,6 +14,10 @@ class VenmoApiError(Exception):
     pass
 
 
+class RemainingBalanceError(Exception):
+    pass
+
+
 def process_venmo_transactions(
     token: str,
     db_path: str | None = None,
@@ -121,24 +125,22 @@ def _process_venmo_with_db(
 
     # Produce a list of eligible transactions
     for transaction in transactions:
+        if seen_transaction_ids is not None and transaction.id in seen_transaction_ids:
+            continue
+
         is_expense = transaction.payee.username != me.username
 
-        # Extract expense transactions we haven't seen yet
         if is_expense:
-            if (
-                seen_transaction_ids is None
-                or transaction.id not in seen_transaction_ids
-            ):
-                expense_transactions.append(transaction)
+            expense_transactions.append(transaction)
+            continue
 
-        # When skipping transfers, capture all income for LM tracking since
-        # the balance may already be zeroed by a prior cashout
-        elif skip_transfer:
+        # when skipping transfers, capture all income for LM tracking since the balance may already be zeroed by a prior cashout
+        if skip_transfer:
             income_transactions.append(transaction)
+            continue
 
-        # Only track income transactions until we've exhausted the
-        # current balance
-        elif transaction.amount <= remaining_balance:
+        # only track income transactions until we've exhausted the current balance
+        if transaction.amount <= remaining_balance:
             remaining_balance = remaining_balance - transaction.amount
             income_transactions.append(transaction)
 
@@ -173,12 +175,15 @@ def _process_venmo_with_db(
         log.info("dry-run enabled, skipping transfers and db writes")
         return
 
-    # Do not cash out if
-    if not allow_remaining and remaining_balance > 0:
-        log.info(
-            "remaining balance present and --allow-remaining is false, skipping transfers"
+    # fail loudly so cron monitoring alerts instead of silently skipping transfers and DB/LM syncs
+    if not skip_transfer and not allow_remaining and remaining_balance > 0:
+        log.error(
+            "remaining balance present and --allow-remaining is false, skipping transfers",
+            remaining_balance=remaining_balance / 100,
         )
-        return
+        raise RemainingBalanceError(
+            f"Remaining balance of ${remaining_balance / 100:.2f} cannot be matched to transactions"
+        )
 
     # Do the transactions
     if skip_transfer:
