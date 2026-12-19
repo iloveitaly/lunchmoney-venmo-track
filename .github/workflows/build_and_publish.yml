@@ -90,10 +90,6 @@ jobs:
           push: true
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.docker-tags.outputs.tags }}
-          # prevent unauthenticated mise re-locking across all platforms inside the container build
-          env: |
-            MISE_LOCKED=1
-            MISE_LOCKED_SCOPES=project
 
 
   release-please:

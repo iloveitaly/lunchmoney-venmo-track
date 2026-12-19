@@ -10,6 +10,8 @@ gitleaks = "latest"
 "apt:zsh" = { os = "linux" }
 
 [settings]
+# prevent railpack's paranoid=true mise install from re-locking all platforms via unauthenticated GitHub API calls
+locked = true
 python.uv_venv_auto = "create|source"
 # Linux and macOS only; generated projects do not target Windows.
 lockfile_platforms = [
