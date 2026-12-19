@@ -1,3 +1,5 @@
+from unittest.mock import MagicMock
+
 import pytest
 
 from lunchmoney_venmo_track.venmo import process_venmo_transactions
@@ -5,7 +7,7 @@ from lunchmoney_venmo_track.venmo import process_venmo_transactions
 from tests.conftest import create_mock_transaction
 
 
-def test_process_venmo_zero_balance(mock_venmo_client):
+def test_process_venmo_zero_balance(mock_venmo_client: MagicMock) -> None:
     """Test that nothing happens when balance is zero."""
     mock_venmo_client.my_profile.return_value.balance = 0
 
@@ -15,7 +17,7 @@ def test_process_venmo_zero_balance(mock_venmo_client):
     mock_venmo_client.user.get_user_transactions.assert_not_called()
 
 
-def test_process_venmo_dry_run(mock_venmo_client):
+def test_process_venmo_dry_run(mock_venmo_client: MagicMock) -> None:
     """Test dry run mode initiates no transfers."""
     # Setup transactions: 1 income ($20), 1 expense ($10)
     income = create_mock_transaction("t1", 2000, "Lunch", True, "Friend1")
@@ -29,7 +31,7 @@ def test_process_venmo_dry_run(mock_venmo_client):
     mock_venmo_client.transfer.initiate_transfer.assert_not_called()
 
 
-def test_process_venmo_cashout_income(mock_venmo_client):
+def test_process_venmo_cashout_income(mock_venmo_client: MagicMock) -> None:
     """Test cashing out income transactions matching balance."""
     # Balance $50. Income: $20, $30. Total $50. Match!
     mock_venmo_client.my_profile.return_value.balance = 5000
@@ -47,7 +49,7 @@ def test_process_venmo_cashout_income(mock_venmo_client):
     mock_venmo_client.transfer.initiate_transfer.assert_any_call(amount=3000)
 
 
-def test_process_venmo_allow_remaining(mock_venmo_client):
+def test_process_venmo_allow_remaining(mock_venmo_client: MagicMock) -> None:
     """Test cashing out remaining balance when allow_remaining is True."""
     # Balance $50. Income: $20. Remaining: $30.
     mock_venmo_client.my_profile.return_value.balance = 5000
@@ -64,7 +66,7 @@ def test_process_venmo_allow_remaining(mock_venmo_client):
     mock_venmo_client.transfer.initiate_transfer.assert_any_call(amount=3000)
 
 
-def test_process_venmo_skip_remaining(mock_venmo_client):
+def test_process_venmo_skip_remaining(mock_venmo_client: MagicMock) -> None:
     """Test skipping cashout if remaining balance exists but allow_remaining is False."""
     # Balance $50. Income: $20. Remaining: $30.
     mock_venmo_client.my_profile.return_value.balance = 5000
@@ -79,7 +81,9 @@ def test_process_venmo_skip_remaining(mock_venmo_client):
     mock_venmo_client.transfer.initiate_transfer.assert_not_called()
 
 
-def test_process_venmo_db_recording(mock_venmo_client, memory_db_path):
+def test_process_venmo_db_recording(
+    mock_venmo_client: MagicMock, memory_db_path: str
+) -> None:
     """Test that transactions are recorded in the database."""
     t1 = create_mock_transaction("t1", 2000, "Note", True, "Payer")
     mock_venmo_client.user.get_user_transactions.return_value = [t1]
@@ -99,7 +103,9 @@ def test_process_venmo_db_recording(mock_venmo_client, memory_db_path):
     assert rows[0] == ("t1", 2000, "Note")
 
 
-def test_process_venmo_ignore_seen_expense(mock_venmo_client, memory_db_path):
+def test_process_venmo_ignore_seen_expense(
+    mock_venmo_client: MagicMock, memory_db_path: str
+) -> None:
     """Test that previously seen expense transactions are ignored."""
     # Pre-populate DB with 't_old'
     import sqlite3
@@ -133,7 +139,7 @@ def test_process_venmo_ignore_seen_expense(mock_venmo_client, memory_db_path):
     assert count == 2  # 1 initial + 1 new
 
 
-def test_lm_validation():
+def test_lm_validation() -> None:
     """Test validation of Lunch Money arguments."""
     with pytest.raises(ValueError, match="db_path must be specified"):
         process_venmo_transactions(token="t", lunchmoney_token="lm")

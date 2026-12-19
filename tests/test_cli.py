@@ -1,16 +1,18 @@
+import pytest
 from click.testing import CliRunner
+from pytest_mock import MockerFixture
 
 from lunchmoney_venmo_track.cli import cli
 
 
-def test_cli_help():
+def test_cli_help() -> None:
     runner = CliRunner()
     result = runner.invoke(cli, ["--help"])
     assert result.exit_code == 0
     assert "Automatically cash-out your Venmo balance" in result.output
 
 
-def test_cli_missing_args(monkeypatch):
+def test_cli_missing_args(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("VENMO_API_TOKEN", raising=False)
     runner = CliRunner()
     result = runner.invoke(cli, [])
@@ -18,7 +20,7 @@ def test_cli_missing_args(monkeypatch):
     assert "Missing option '--token'" in result.output
 
 
-def test_cli_success(mocker):
+def test_cli_success(mocker: MockerFixture) -> None:
     """Test successful CLI run with mocks."""
     mock_process = mocker.patch("lunchmoney_venmo_track.cli.process_venmo_transactions")
     mocker.patch("lunchmoney_venmo_track.cli.send_heartbeat")
@@ -39,7 +41,7 @@ def test_cli_success(mocker):
     assert args["allow_remaining"] is True
 
 
-def test_cli_env_vars(mocker):
+def test_cli_env_vars(mocker: MockerFixture) -> None:
     """Test CLI picks up environment variables."""
     mock_process = mocker.patch("lunchmoney_venmo_track.cli.process_venmo_transactions")
     mocker.patch("sys.stdin.isatty", return_value=True)
@@ -55,7 +57,7 @@ def test_cli_env_vars(mocker):
     assert mock_process.call_args[1]["db_path"] == "envdb.db"
 
 
-def test_cli_get_access_token_with_options(mocker):
+def test_cli_get_access_token_with_options(mocker: MockerFixture) -> None:
     mock_get_token = mocker.patch("lunchmoney_venmo_track.cli.Client.get_access_token")
     mock_get_token.return_value = "generated_test_token"
 
@@ -82,7 +84,7 @@ def test_cli_get_access_token_with_options(mocker):
     assert "generated_test_token" in result.output
 
 
-def test_cli_get_access_token_prompt(mocker):
+def test_cli_get_access_token_prompt(mocker: MockerFixture) -> None:
     mock_get_token = mocker.patch("lunchmoney_venmo_track.cli.Client.get_access_token")
     mock_get_token.return_value = "prompted_token"
 

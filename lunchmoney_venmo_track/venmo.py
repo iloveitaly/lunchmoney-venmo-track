@@ -21,12 +21,16 @@ def process_venmo_transactions(
     dry_run: bool = False,
     skip_transfer: bool = False,
     allow_remaining: bool = False,
-):
+) -> None:
     """
     Process Venmo transactions: cash out balance and sync with Lunch Money.
     """
 
-    if lunchmoney_token and not db_path:
+    if (
+        lunchmoney_token is not None
+        and lunchmoney_token != ""
+        and (db_path is None or db_path == "")
+    ):
         raise ValueError("db_path must be specified to use the LM integration")
 
     if (lunchmoney_token is None) != (lunchmoney_category is None):
@@ -55,7 +59,7 @@ def process_venmo_transactions(
         )
 
     # Get list of know transaction IDs
-    seen_transaction_ids: None | list[str] = None
+    seen_transaction_ids: list[str] | None = None
 
     if db:
         cursor = db.cursor()
@@ -71,6 +75,7 @@ def process_venmo_transactions(
     if not me:
         raise VenmoApiError("Failed to load Venmo profile")
 
+    assert isinstance(me.balance, int)
     current_balance: int = me.balance
 
     if current_balance == 0 and not db:
@@ -175,7 +180,7 @@ def process_venmo_transactions(
         VALUES(?, ?, ?, ?, ?, ?)
         """
 
-        def _payment_date(t) -> str:
+        def _payment_date(t: Transaction) -> str:
             epoch = t.date_completed or t.date_created
             return datetime.fromtimestamp(epoch, tz=UTC).date().isoformat()
 
@@ -208,7 +213,13 @@ def process_venmo_transactions(
         db.commit()
 
     # Update lunchmoney transactions
-    if db and lunchmoney_token and lunchmoney_category:
+    if (
+        db
+        and lunchmoney_token is not None
+        and lunchmoney_token != ""
+        and lunchmoney_category is not None
+        and lunchmoney_category != ""
+    ):
         update_lunchmoney_transactions(
             db,
             lunchmoney_token,

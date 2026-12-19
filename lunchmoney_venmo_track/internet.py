@@ -19,7 +19,7 @@ class InternetConnectionError(Exception):
 
 
 @backoff.on_exception(backoff.expo, InternetConnectionError, max_time=MAX_WAIT_TIME)
-def wait_for_internet_connection():
+def wait_for_internet_connection() -> None:
     if is_internet_connected():
         return
 
@@ -27,7 +27,7 @@ def wait_for_internet_connection():
     raise InternetConnectionError("no internet connection")
 
 
-def is_internet_connected():
+def is_internet_connected() -> bool:
     import socket
 
     try:
